@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Market Scanner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-tertiary: #1a2332;
+            --accent-green: #00ff88;
+            --accent-red: #ff3366;
+            --accent-blue: #00d4ff;
+            --accent-yellow: #ffcc00;
+            --text-primary: #e5e7eb;
+            --text-secondary: #9ca3af;
+            --border: #2d3748;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Animated background grid */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.3;
+            z-index: 0;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            padding: 40px 0;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-left {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .header-right {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .support-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .support-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .support-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .support-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .support-btn:hover {
+            border-color: var(--accent-green);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 255, 136, 0.2);
+        }
+
+        .support-btn.coffee {
+            background: linear-gradient(135deg, #FFDD00, #FBB034);
+            color: #000;
+            border-color: #FFDD00;
+            font-weight: 600;
+        }
+
+        .support-btn.coffee:hover {
+            box-shadow: 0 4px 12px rgba(255, 221, 0, 0.4);
+        }
+
+        .support-btn.crypto {
+            background: linear-gradient(135deg, #627EEA, #8B5CF6);
+            color: #fff;
+            border-color: #627EEA;
+            font-weight: 600;
+        }
+
+        .support-btn.crypto:hover {
+            box-shadow: 0 4px 12px rgba(98, 126, 234, 0.4);
+        }
+
+        .support-btn.twitter {
+            background: linear-gradient(135deg, #1DA1F2, #0C85D0);
+            color: #fff;
+            border-color: #1DA1F2;
+            font-weight: 600;
+        }
+
+        .support-btn.twitter:hover {
+            box-shadow: 0 4px 12px rgba(29, 161, 242, 0.4);
+        }
+
+        .wallet-address {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-primary);
+            padding: 6px 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            word-break: break-all;
+        }
+
+        .wallet-address:hover {
+            color: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .header-right {
+                width: 100%;
+                align-items: flex-start;
+            }
+            
+            .support-section {
+                width: 100%;
+            }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -2px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .controls-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .controls-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-green), transparent);
+            animation: scanLine 3s linear infinite;
+        }
+
+        @keyframes scanLine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-blue);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            background: var(--bg-tertiary);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-item:hover {
+            border-color: var(--accent-green);
+            transform: translateX(5px);
+        }
+
+        .checkbox-item input {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--accent-green);
+        }
+
+        .checkbox-item span {
+            font-size: 0.9rem;
+        }
+
+        .timeframe-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .timeframe-btn {
+            padding: 12px 24px;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timeframe-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .timeframe-btn:hover::before {
+            left: 100%;
+        }
+
+        .timeframe-btn:hover {
+            border-color: var(--accent-green);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .timeframe-btn.active {
+            background: var(--accent-green);
+            color: var(--bg-primary);
+            border-color: var(--accent-green);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .scan-button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+            border: none;
+            border-radius: 8px;
+            color: var(--bg-primary);
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scan-button::after {
+            content: '→';
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .scan-button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 40px rgba(0, 255, 136, 0.5);
+        }
+
+        .scan-button:hover::after {
+            transform: translate(5px, -50%);
+        }
+
+        .scan-button:active {
+            transform: scale(0.98);
+        }
+
+        .results-container {
+            animation: fadeIn 1s ease-out 0.4s both;
+        }
+
+        .status-bar {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .status-text.scanning {
+            color: var(--accent-yellow);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .result-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            animation: cardAppear 0.5s ease-out both;
+        }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .result-card:hover {
+            border-color: var(--accent-green);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .coin-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .coin-price {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent-green);
+        }
+
+        .signals-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .signal-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .signal-badge.bullish {
+            background: rgba(0, 255, 136, 0.15);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        .signal-badge.bearish {
+            background: rgba(255, 51, 102, 0.15);
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+        }
+
+        .signal-badge.neutral {
+            background: rgba(0, 212, 255, 0.15);
+            color: var(--accent-blue);
+            border: 1px solid var(--accent-blue);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .no-results-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .info-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent-blue);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .info-panel h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem;
+            color: var(--accent-blue);
+            margin-bottom: 15px;
+        }
+
+        .info-panel p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .info-panel code {
+            background: var(--bg-tertiary);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: var(--accent-green);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>CRYPTO SCANNER</h1>
+                    <p class="subtitle">Technical Analysis Market Monitor</p>
+                </div>
+                <div class="header-right">
+                    <div class="support-section">
+                        <div class="support-title">💖 Support This Project</div>
+                        <div class="support-links">
+                            <a href="https://buymeacoffee.com/mighty.serb" target="_blank" class="support-btn coffee">
+                                ☕ Buy Me a Coffee
+                            </a>
+                            <a href="https://x.com/perpsn1per" target="_blank" class="support-btn twitter">
+                                🐦 Follow on Twitter
+                            </a>
+                            <button class="support-btn crypto" onclick="copyWalletAddress()">
+                                💎 Copy Crypto Address
+                            </button>
+                        </div>
+                        <div class="wallet-address" onclick="copyWalletAddress()" title="Click to copy">
+                            ETH/BSC/Polygon: 0xD805Ec0e242991E9b86ae1FB212e18aF512AEE35
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="controls-panel">
+            <div class="control-group">
+                <label>📊 Select Indicators to Scan</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="engulfing" checked>
+                        <span>Engulfing Candles</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="rsi" checked>
+                        <span>RSI Overbought/Oversold</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="emaCross" checked>
+                        <span>EMA 12/26 Cross</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="ma200" checked>
+                        <span>EMA/MA 200 Touch</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>🔌 Data Source</label>
+                <div class="timeframe-buttons">
+                    <button class="timeframe-btn active" data-source="binance" id="binanceBtn">Binance API</button>
+                    <button class="timeframe-btn" data-source="coingecko" id="coingeckoBtn">CoinGecko API</button>
+                    <button class="timeframe-btn" data-source="both" id="bothBtn">Both (Compare)</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>⏱️ Timeframe</label>
+                <div class="timeframe-buttons">
+                    <button class="timeframe-btn" data-timeframe="4h">4 Hours</button>
+                    <button class="timeframe-btn" data-timeframe="12h">12 Hours</button>
+                    <button class="timeframe-btn active" data-timeframe="1d">1 Day</button>
+                    <button class="timeframe-btn" data-timeframe="1w">1 Week</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>🔍 Filter Pairs (Optional)</label>
+                <input 
+                    type="text" 
+                    id="pairFilter" 
+                    placeholder="e.g., BTC, ETH, SOL (leave empty to scan all 100+ pairs)"
+                    style="width: 100%; padding: 12px 16px; background: var(--bg-tertiary); border: 2px solid var(--border); border-radius: 8px; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; transition: border-color 0.3s ease;"
+                    onfocus="this.style.borderColor='var(--accent-green)'"
+                    onblur="this.style.borderColor='var(--border)'"
+                />
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 8px; font-weight: 400;">
+                    💡 Tip: Enter comma-separated symbols to scan specific pairs only. Leave empty to scan all 100+ pairs.
+                </p>
+            </div>
+
+            <button class="scan-button" onclick="scanMarket()">Start Scanning</button>
+        </div>
+
+        <div class="results-container">
+            <div class="status-bar">
+                <span class="status-text" id="statusText">Ready to scan</span>
+                <span id="resultCount"></span>
+            </div>
+            
+            <div class="results-grid" id="resultsGrid"></div>
+        </div>
+
+        <div class="info-panel">
+            <h3>✅ Connected to Multiple Data Sources - 100+ Pairs!</h3>
+            <p><strong>This scanner now monitors 100+ cryptocurrency pairs using both Binance and CoinGecko APIs!</strong></p>
+            
+            <p><strong>📊 Coverage:</strong></p>
+            <p>• <strong>100+ Trading Pairs:</strong> Top coins, DeFi tokens, Layer 1s, Layer 2s, meme coins, gaming tokens, AI tokens, and more</p>
+            <p>• <strong>Categories:</strong> Major caps, DeFi, Gaming/Metaverse, AI/Data, Infrastructure, Privacy, New listings</p>
+            <p>• <strong>Filter Feature:</strong> Search specific pairs (e.g., "BTC, ETH, SOL") or scan all 100+</p>
+            
+            <p><strong>🔌 Data Source Options:</strong></p>
+            <p>• <strong>Binance API:</strong> Fast scanning, handles 100+ pairs easily</p>
+            <p>• <strong>CoinGecko API:</strong> Alternative data, may hit rate limits with large scans</p>
+            <p>• <strong>Both (Compare):</strong> Scans 200+ endpoints total! (use with filter for best results)</p>
+            
+            <p><strong>What's Being Calculated:</strong></p>
+            <p>• <strong>Engulfing Candles:</strong> Bullish/bearish engulfing patterns</p>
+            <p>• <strong>RSI (14-period):</strong> Oversold (&lt;30) or overbought (&gt;70) conditions</p>
+            <p>• <strong>EMA 12/26 Cross:</strong> Golden crosses (bullish) and death crosses (bearish)</p>
+            <p>• <strong>MA 200 Touch:</strong> Price within 2% of 200-period MA</p>
+            
+            <p style="margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border);">
+                <strong>⚡ Performance Tips:</strong><br>
+                • <strong>Binance only:</strong> Fast, can scan all 100+ pairs in 5-10 seconds<br>
+                • <strong>CoinGecko only:</strong> May take 20-30 seconds, watch for rate limits<br>
+                • <strong>Both sources:</strong> 30-60 seconds for full scan, use filter for faster results<br>
+                • <strong>Use Filter:</strong> Enter "BTC, ETH, SOL, LINK" to scan only those pairs
+            </p>
+            
+            <p style="margin-top: 10px;">
+                <strong>⚠️ Rate Limits:</strong><br>
+                • Binance: 1200 requests/min - handles 100+ pairs easily<br>
+                • CoinGecko: 10-50 requests/min (free) - may fail with all 100+ pairs<br>
+                • Recommendation: Use Binance for full scans, or use filter with Both mode
+            </p>
+            
+            <p style="margin-top: 10px;">
+                <strong>🎯 Included Pairs:</strong> BTC, ETH, BNB, SOL, XRP, ADA, AVAX, DOGE, DOT, MATIC, LINK, LTC, TRX, ATOM, UNI, XLM, ETC, FIL, NEAR, APT, AAVE, MKR, COMP, CRV, SNX, YFI, SUSHI, ALGO, EGLD, ICP, VET, THETA, FTM, ARB, OP, SHIB, PEPE, FLOKI, BONK, WIF, AXS, SAND, MANA, ENJ, GAL, CHZ, APE, GMT, FET, AGIX, OCEAN, GRT, RENDER, SUI, SEI, TIA, INJ, ORDI, ONDO, JUP, DYM, STRK, PYTH, WLD, BLUR, PENDLE, ARKM, and many more!
+            </p>
+        </div>
+
+        <footer style="text-align: center; padding: 40px 20px 20px; margin-top: 60px; border-top: 1px solid var(--border);">
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 15px;">
+                Made with 💚 by <a href="https://x.com/perpsn1per" target="_blank" style="color: var(--accent-green); text-decoration: none; font-weight: 600;">@perpsn1per</a>
+            </p>
+            <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 15px;">
+                <a href="https://buymeacoffee.com/mighty.serb" target="_blank" style="color: var(--text-secondary); text-decoration: none; transition: color 0.3s; font-size: 0.85rem;">☕ Buy Me a Coffee</a>
+                <a href="https://x.com/perpsn1per" target="_blank" style="color: var(--text-secondary); text-decoration: none; transition: color 0.3s; font-size: 0.85rem;">🐦 Twitter</a>
+                <a href="#" onclick="copyWalletAddress(); return false;" style="color: var(--text-secondary); text-decoration: none; transition: color 0.3s; font-size: 0.85rem;">💎 Crypto Donation</a>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.75rem; opacity: 0.7;">
+                Free & Open Source Crypto Market Scanner
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        let selectedTimeframe = '1d';
+        let selectedDataSource = 'binance';
+        
+        // Copy wallet address to clipboard
+        function copyWalletAddress() {
+            const walletAddress = '0xD805Ec0e242991E9b86ae1FB212e18aF512AEE35';
+            
+            // Try modern clipboard API first
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(walletAddress).then(() => {
+                    showCopyNotification('✅ Wallet address copied!');
+                }).catch(err => {
+                    fallbackCopy(walletAddress);
+                });
+            } else {
+                fallbackCopy(walletAddress);
+            }
+        }
+        
+        // Fallback copy method for older browsers
+        function fallbackCopy(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showCopyNotification('✅ Wallet address copied!');
+            } catch (err) {
+                showCopyNotification('⚠️ Please copy manually');
+            }
+            document.body.removeChild(textArea);
+        }
+        
+        // Show copy notification
+        function showCopyNotification(message) {
+            // Remove existing notification if any
+            const existing = document.querySelector('.copy-notification');
+            if (existing) existing.remove();
+            
+            const notification = document.createElement('div');
+            notification.className = 'copy-notification';
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+                color: var(--bg-primary);
+                padding: 15px 25px;
+                border-radius: 8px;
+                font-family: 'JetBrains Mono', monospace;
+                font-weight: 600;
+                font-size: 0.9rem;
+                box-shadow: 0 10px 30px rgba(0, 255, 136, 0.3);
+                z-index: 10000;
+                animation: slideInRight 0.3s ease-out;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+        
+        // Add notification animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Timeframe button selection
+        document.querySelectorAll('.timeframe-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const group = this.parentElement;
+                group.querySelectorAll('.timeframe-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                if (this.dataset.timeframe) {
+                    selectedTimeframe = this.dataset.timeframe;
+                }
+                if (this.dataset.source) {
+                    selectedDataSource = this.dataset.source;
+                }
+            });
+        });
+
+        // Crypto pairs to scan - 100+ major cryptocurrencies
+        const CRYPTO_PAIRS = [
+            // Top 20 by Market Cap
+            'BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'XRPUSDT',
+            'ADAUSDT', 'AVAXUSDT', 'DOGEUSDT', 'DOTUSDT', 'MATICUSDT',
+            'LINKUSDT', 'LTCUSDT', 'TRXUSDT', 'ATOMUSDT', 'UNIUSDT',
+            'XLMUSDT', 'ETCUSDT', 'FILUSDT', 'NEARUSDT', 'APTUSDT',
+            
+            // DeFi Tokens
+            'AAVEUSDT', 'MKRUSDT', 'COMPUSDT', 'CRVUSDT', 'SNXUSDT',
+            'YFIUSDT', 'SUSHIUSDT', 'BALUSDT', '1INCHUSDT', 'LRCUSDT',
+            'RENUSDT', 'UMAUSDT', 'BANDUSDT', 'KSMUSDT', 'ALPHAUSDT',
+            
+            // Layer 1 Blockchains
+            'ALGOUSDT', 'EGLDUSDT', 'ICPUSDT', 'VETUSDT', 'THETAUSDT',
+            'FTMUSDT', 'EOSUSDT', 'NEOUSDT', 'QNTUSDT', 'HBARUSDT',
+            'FLOWUSDT', 'XTZUSDT', 'ZILUSDT', 'IOTAUSDT', 'ICXUSDT',
+            
+            // Layer 2 & Scaling
+            'ARBUSDT', 'OPUSDT', 'STXUSDT', 'IMXUSDT', 'LRCUSDT',
+            
+            // Meme & Community Tokens
+            'SHIBUSDT', 'PEPEUSDT', 'FLOKIUSDT', '1000BONKUSDT', 'WIFUSDT',
+            
+            // Exchange Tokens
+            'CAKEUSDT', 'GMXUSDT', 'DYDXUSDT', 
+            
+            // Gaming & Metaverse
+            'AXSUSDT', 'SANDUSDT', 'MANAUSDT', 'ENJUSDT', 'GALUSDT',
+            'CHZUSDT', 'APEUSDT', 'GMTUSDT', 'MAGICUSDT', 'BEAMUSDT',
+            
+            // AI & Data
+            'FETUSDT', 'AGIXUSDT', 'OCEAUSDT', 'GRTUSDT', 'RENDERUSDT',
+            
+            // Infrastructure
+            'ROSEUSDT', 'CKBUSDT', 'CELRUSDT', 'ANKRUSDT', 'STORJUSDT',
+            
+            // Oracles & Middleware
+            'APIUSDT', 'TLMUSDT', 
+            
+            // Privacy Coins
+            'XMRUSDT', 'ZECUSDT',
+            
+            // Stablecoins & Wrapped Assets
+            'WBTCUSDT', 'STETHUSDT',
+            
+            // New & Trending
+            'SUIUSDT', 'SEIUSDT', 'TIAUSDT', 'INJUSDT', 'ORDIUSDT',
+            'ONDOUSDT', 'JUPUSDT', 'DYMUSDT', 'STRKUSDT', 'PYTHUSDT',
+            'WLDUSDT', 'ARBUSDT', 'BLURUSDT', 'PENDLEUSDT', 'ARKMUSDT',
+            
+            // Additional Major Altcoins
+            'RUNEUSDT', 'KAVAUSDT', 'JASMYUSDT', 'ARPAUSDT', 'COTIUSDT',
+            'CHRUSDT', 'MASKUSDT', 'BLZUSDT', 'IOSTUSDT', 'ONTUSDT',
+            'RVNUSDT', 'SKLUSDT', 'SFPUSDT', 'ANTUSDT', 'RSRUSDT'
+        ];
+
+        // Map symbols to CoinGecko IDs (100+ mappings)
+        const COINGECKO_IDS = {
+            // Top 20
+            'BTCUSDT': 'bitcoin',
+            'ETHUSDT': 'ethereum',
+            'BNBUSDT': 'binancecoin',
+            'SOLUSDT': 'solana',
+            'XRPUSDT': 'ripple',
+            'ADAUSDT': 'cardano',
+            'AVAXUSDT': 'avalanche-2',
+            'DOGEUSDT': 'dogecoin',
+            'DOTUSDT': 'polkadot',
+            'MATICUSDT': 'matic-network',
+            'LINKUSDT': 'chainlink',
+            'LTCUSDT': 'litecoin',
+            'TRXUSDT': 'tron',
+            'ATOMUSDT': 'cosmos',
+            'UNIUSDT': 'uniswap',
+            'XLMUSDT': 'stellar',
+            'ETCUSDT': 'ethereum-classic',
+            'FILUSDT': 'filecoin',
+            'NEARUSDT': 'near',
+            'APTUSDT': 'aptos',
+            
+            // DeFi
+            'AAVEUSDT': 'aave',
+            'MKRUSDT': 'maker',
+            'COMPUSDT': 'compound-governance-token',
+            'CRVUSDT': 'curve-dao-token',
+            'SNXUSDT': 'havven',
+            'YFIUSDT': 'yearn-finance',
+            'SUSHIUSDT': 'sushi',
+            'BALUSDT': 'balancer',
+            '1INCHUSDT': '1inch',
+            'LRCUSDT': 'loopring',
+            'RENUSDT': 'republic-protocol',
+            'UMAUSDT': 'uma',
+            'BANDUSDT': 'band-protocol',
+            'KSMUSDT': 'kusama',
+            'ALPHAUSDT': 'alpha-finance',
+            
+            // Layer 1
+            'ALGOUSDT': 'algorand',
+            'EGLDUSDT': 'elrond-erd-2',
+            'ICPUSDT': 'internet-computer',
+            'VETUSDT': 'vechain',
+            'THETAUSDT': 'theta-token',
+            'FTMUSDT': 'fantom',
+            'EOSUSDT': 'eos',
+            'NEOUSDT': 'neo',
+            'QNTUSDT': 'quant-network',
+            'HBARUSDT': 'hedera-hashgraph',
+            'FLOWUSDT': 'flow',
+            'XTZUSDT': 'tezos',
+            'ZILUSDT': 'zilliqa',
+            'IOTAUSDT': 'iota',
+            'ICXUSDT': 'icon',
+            
+            // Layer 2
+            'ARBUSDT': 'arbitrum',
+            'OPUSDT': 'optimism',
+            'STXUSDT': 'blockstack',
+            'IMXUSDT': 'immutable-x',
+            
+            // Meme
+            'SHIBUSDT': 'shiba-inu',
+            'PEPEUSDT': 'pepe',
+            'FLOKIUSDT': 'floki',
+            '1000BONKUSDT': 'bonk',
+            'WIFUSDT': 'dogwifcoin',
+            
+            // Exchange
+            'CAKEUSDT': 'pancakeswap-token',
+            'GMXUSDT': 'gmx',
+            'DYDXUSDT': 'dydx',
+            
+            // Gaming
+            'AXSUSDT': 'axie-infinity',
+            'SANDUSDT': 'the-sandbox',
+            'MANAUSDT': 'decentraland',
+            'ENJUSDT': 'enjincoin',
+            'GALUSDT': 'gala',
+            'CHZUSDT': 'chiliz',
+            'APEUSDT': 'apecoin',
+            'GMTUSDT': 'stepn',
+            'MAGICUSDT': 'magic',
+            'BEAMUSDT': 'beam-2',
+            
+            // AI
+            'FETUSDT': 'fetch-ai',
+            'AGIXUSDT': 'singularitynet',
+            'OCEAUSDT': 'ocean-protocol',
+            'GRTUSDT': 'the-graph',
+            'RENDERUSDT': 'render-token',
+            
+            // Infrastructure
+            'ROSEUSDT': 'oasis-network',
+            'CKBUSDT': 'nervos-network',
+            'CELRUSDT': 'celer-network',
+            'ANKRUSDT': 'ankr',
+            'STORJUSDT': 'storj',
+            
+            // Oracles
+            'APIUSDT': 'api3',
+            'TLMUSDT': 'alien-worlds',
+            
+            // Privacy
+            'XMRUSDT': 'monero',
+            'ZECUSDT': 'zcash',
+            
+            // Wrapped
+            'WBTCUSDT': 'wrapped-bitcoin',
+            'STETHUSDT': 'staked-ether',
+            
+            // New
+            'SUIUSDT': 'sui',
+            'SEIUSDT': 'sei-network',
+            'TIAUSDT': 'celestia',
+            'INJUSDT': 'injective-protocol',
+            'ORDIUSDT': 'ordinals',
+            'ONDOUSDT': 'ondo-finance',
+            'JUPUSDT': 'jupiter',
+            'DYMUSDT': 'dymension',
+            'STRKUSDT': 'starknet',
+            'PYTHUSDT': 'pyth-network',
+            'WLDUSDT': 'worldcoin-wld',
+            'BLURUSDT': 'blur',
+            'PENDLEUSDT': 'pendle',
+            'ARKMUSDT': 'arkham',
+            
+            // Additional
+            'RUNEUSDT': 'thorchain',
+            'KAVAUSDT': 'kava',
+            'JASMYUSDT': 'jasmy',
+            'ARPAUSDT': 'arpa',
+            'COTIUSDT': 'coti',
+            'CHRUSDT': 'chromaway',
+            'MASKUSDT': 'mask-network',
+            'BLZUSDT': 'bluzelle',
+            'IOSTUSDT': 'iostoken',
+            'ONTUSDT': 'ontology',
+            'RVNUSDT': 'ravencoin',
+            'SKLUSDT': 'skale',
+            'SFPUSDT': 'safepal',
+            'ANTUSDT': 'aragon',
+            'RSRUSDT': 'reserve-rights-token'
+        };
+
+        // Map timeframe to Binance interval
+        function getInterval(timeframe) {
+            const intervalMap = {
+                '4h': '4h',
+                '12h': '12h',
+                '1d': '1d',
+                '1w': '1w'
+            };
+            return intervalMap[timeframe] || '1d';
+        }
+
+        // Map timeframe to CoinGecko days
+        function getCoinGeckoDays(timeframe) {
+            const daysMap = {
+                '4h': 7,    // Get 7 days, filter to 4h candles
+                '12h': 14,  // Get 14 days
+                '1d': 90,   // Get 90 days for better MA200 calculation
+                '1w': 365   // Get 1 year
+            };
+            return daysMap[timeframe] || 90;
+        }
+
+        // Calculate RSI
+        function calculateRSI(closes, period = 14) {
+            if (closes.length < period + 1) return null;
+            
+            let gains = 0;
+            let losses = 0;
+            
+            for (let i = closes.length - period; i < closes.length; i++) {
+                const change = closes[i] - closes[i - 1];
+                if (change > 0) gains += change;
+                else losses += Math.abs(change);
+            }
+            
+            const avgGain = gains / period;
+            const avgLoss = losses / period;
+            
+            if (avgLoss === 0) return 100;
+            const rs = avgGain / avgLoss;
+            const rsi = 100 - (100 / (1 + rs));
+            
+            return rsi;
+        }
+
+        // Calculate EMA
+        function calculateEMA(prices, period) {
+            if (prices.length < period) return null;
+            
+            const k = 2 / (period + 1);
+            let ema = prices.slice(0, period).reduce((a, b) => a + b, 0) / period;
+            
+            for (let i = period; i < prices.length; i++) {
+                ema = (prices[i] * k) + (ema * (1 - k));
+            }
+            
+            return ema;
+        }
+
+        // Calculate SMA
+        function calculateSMA(prices, period) {
+            if (prices.length < period) return null;
+            const slice = prices.slice(-period);
+            return slice.reduce((a, b) => a + b, 0) / period;
+        }
+
+        // Check for engulfing candle
+        function checkEngulfing(candles) {
+            if (candles.length < 2) return null;
+            
+            const prev = candles[candles.length - 2];
+            const curr = candles[candles.length - 1];
+            
+            // Handle both Binance and CoinGecko formats
+            const prevOpen = Array.isArray(prev) ? parseFloat(prev[1]) : prev.open;
+            const prevClose = Array.isArray(prev) ? parseFloat(prev[4]) : prev.close;
+            const currOpen = Array.isArray(curr) ? parseFloat(curr[1]) : curr.open;
+            const currClose = Array.isArray(curr) ? parseFloat(curr[4]) : curr.close;
+            
+            // Bullish engulfing
+            if (prevClose < prevOpen && currClose > currOpen && 
+                currOpen <= prevClose && currClose >= prevOpen) {
+                return { type: 'bullish', name: 'Bullish Engulfing' };
+            }
+            
+            // Bearish engulfing
+            if (prevClose > prevOpen && currClose < currOpen && 
+                currOpen >= prevClose && currClose <= prevOpen) {
+                return { type: 'bearish', name: 'Bearish Engulfing' };
+            }
+            
+            return null;
+        }
+
+        // Fetch candle data from Binance
+        async function fetchBinanceData(symbol, interval, limit = 200) {
+            try {
+                const url = `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`;
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`Binance API error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error(`Error fetching ${symbol} from Binance:`, error);
+                return null;
+            }
+        }
+
+        // Fetch candle data from CoinGecko
+        async function fetchCoinGeckoData(symbol, timeframe) {
+            try {
+                const coinId = COINGECKO_IDS[symbol];
+                if (!coinId) return null;
+                
+                const days = getCoinGeckoDays(timeframe);
+                const url = `https://api.coingecko.com/api/v3/coins/${coinId}/ohlc?vs_currency=usd&days=${days}`;
+                
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`CoinGecko API error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // CoinGecko returns: [timestamp, open, high, low, close]
+                // Convert to format similar to Binance for compatibility
+                return data.map(candle => ({
+                    time: candle[0],
+                    open: candle[1],
+                    high: candle[2],
+                    low: candle[3],
+                    close: candle[4]
+                }));
+            } catch (error) {
+                console.error(`Error fetching ${symbol} from CoinGecko:`, error);
+                return null;
+            }
+        }
+
+        // Analyze a single crypto pair
+        async function analyzePair(symbol, interval, checkedIndicators, dataSource = 'binance') {
+            let candles;
+            let sourceLabel = '';
+            
+            if (dataSource === 'binance') {
+                candles = await fetchBinanceData(symbol, interval);
+                sourceLabel = '📊 Binance';
+            } else if (dataSource === 'coingecko') {
+                candles = await fetchCoinGeckoData(symbol, interval);
+                sourceLabel = '🦎 CoinGecko';
+            }
+            
+            if (!candles || candles.length === 0) return null;
+            
+            // Extract closes based on data format
+            const closes = Array.isArray(candles[0]) 
+                ? candles.map(c => parseFloat(c[4]))  // Binance format
+                : candles.map(c => c.close);           // CoinGecko format
+            
+            const currentPrice = closes[closes.length - 1];
+            const signals = [];
+            
+            // Check Engulfing Pattern
+            if (checkedIndicators.includes('engulfing')) {
+                const engulfing = checkEngulfing(candles);
+                if (engulfing) {
+                    signals.push({ ...engulfing, condition: 'engulfing' });
+                }
+            }
+            
+            // Check RSI
+            if (checkedIndicators.includes('rsi')) {
+                const rsi = calculateRSI(closes);
+                if (rsi !== null) {
+                    if (rsi < 30) {
+                        signals.push({
+                            name: `RSI Oversold (${rsi.toFixed(1)})`,
+                            type: 'bullish',
+                            condition: 'rsi'
+                        });
+                    } else if (rsi > 70) {
+                        signals.push({
+                            name: `RSI Overbought (${rsi.toFixed(1)})`,
+                            type: 'bearish',
+                            condition: 'rsi'
+                        });
+                    }
+                }
+            }
+            
+            // Check EMA 12/26 Cross
+            if (checkedIndicators.includes('emaCross')) {
+                const ema12 = calculateEMA(closes, 12);
+                const ema26 = calculateEMA(closes, 26);
+                
+                if (ema12 !== null && ema26 !== null) {
+                    const prevCloses = closes.slice(0, -1);
+                    const prevEma12 = calculateEMA(prevCloses, 12);
+                    const prevEma26 = calculateEMA(prevCloses, 26);
+                    
+                    // Golden cross (bullish)
+                    if (prevEma12 <= prevEma26 && ema12 > ema26) {
+                        signals.push({
+                            name: 'EMA 12/26 Golden Cross',
+                            type: 'bullish',
+                            condition: 'emaCross'
+                        });
+                    }
+                    // Death cross (bearish)
+                    else if (prevEma12 >= prevEma26 && ema12 < ema26) {
+                        signals.push({
+                            name: 'EMA 12/26 Death Cross',
+                            type: 'bearish',
+                            condition: 'emaCross'
+                        });
+                    }
+                }
+            }
+            
+            // Check MA 200 Touch
+            if (checkedIndicators.includes('ma200')) {
+                const ma200 = calculateSMA(closes, 200);
+                
+                if (ma200 !== null) {
+                    const touchThreshold = ma200 * 0.02; // Within 2% of MA200
+                    const distance = Math.abs(currentPrice - ma200);
+                    
+                    if (distance <= touchThreshold) {
+                        if (currentPrice >= ma200) {
+                            signals.push({
+                                name: 'Price Near MA 200 (Above)',
+                                type: 'bullish',
+                                condition: 'ma200'
+                            });
+                        } else {
+                            signals.push({
+                                name: 'Price Near MA 200 (Below)',
+                                type: 'neutral',
+                                condition: 'ma200'
+                            });
+                        }
+                    }
+                }
+            }
+            
+            if (signals.length === 0) return null;
+            
+            // Format symbol for display
+            const displaySymbol = symbol.replace('USDT', '/USDT');
+            
+            return {
+                coin: displaySymbol,
+                price: currentPrice.toFixed(currentPrice < 1 ? 5 : 2),
+                signals: signals,
+                source: sourceLabel
+            };
+        }
+
+        function getCheckedIndicators() {
+            const indicators = [];
+            if (document.getElementById('engulfing').checked) indicators.push('engulfing');
+            if (document.getElementById('rsi').checked) indicators.push('rsi');
+            if (document.getElementById('emaCross').checked) indicators.push('emaCross');
+            if (document.getElementById('ma200').checked) indicators.push('ma200');
+            return indicators;
+        }
+
+        function getFilteredPairs() {
+            const filterInput = document.getElementById('pairFilter');
+            if (!filterInput || !filterInput.value.trim()) {
+                return CRYPTO_PAIRS; // Return all pairs if no filter
+            }
+            
+            // Parse filter input (comma-separated)
+            const filters = filterInput.value
+                .toUpperCase()
+                .split(',')
+                .map(f => f.trim())
+                .filter(f => f.length > 0);
+            
+            if (filters.length === 0) return CRYPTO_PAIRS;
+            
+            // Filter pairs that match any of the filter terms
+            return CRYPTO_PAIRS.filter(pair => 
+                filters.some(filter => pair.includes(filter))
+            );
+        }
+
+        async function scanMarket() {
+            const checkedIndicators = getCheckedIndicators();
+            
+            if (checkedIndicators.length === 0) {
+                alert('Please select at least one indicator to scan');
+                return;
+            }
+
+            const statusText = document.getElementById('statusText');
+            const resultsGrid = document.getElementById('resultsGrid');
+            const resultCount = document.getElementById('resultCount');
+            
+            // Get filtered pairs
+            const pairsToScan = getFilteredPairs();
+            
+            if (pairsToScan.length === 0) {
+                alert('No pairs match your filter. Try different symbols or clear the filter.');
+                return;
+            }
+            
+            // Show scanning status
+            const sourceText = selectedDataSource === 'both' ? 'both sources' : selectedDataSource;
+            statusText.textContent = `Scanning ${pairsToScan.length} pairs on ${selectedTimeframe} from ${sourceText}...`;
+            statusText.classList.add('scanning');
+            resultsGrid.innerHTML = '';
+            resultCount.textContent = '';
+            
+            try {
+                const interval = getInterval(selectedTimeframe);
+                let allResults = [];
+                
+                if (selectedDataSource === 'both') {
+                    // Warning for large scans
+                    if (pairsToScan.length > 50) {
+                        const proceed = confirm(
+                            `You're about to scan ${pairsToScan.length * 2} endpoints (${pairsToScan.length} pairs × 2 sources).\n\n` +
+                            'This may take 30-60 seconds and could hit CoinGecko rate limits.\n\n' +
+                            'Proceed?'
+                        );
+                        if (!proceed) {
+                            statusText.classList.remove('scanning');
+                            statusText.textContent = 'Scan cancelled';
+                            return;
+                        }
+                    }
+                    
+                    // Scan both APIs
+                    const binancePromises = pairsToScan.map(symbol => 
+                        analyzePair(symbol, interval, checkedIndicators, 'binance')
+                    );
+                    
+                    const coingeckoPromises = pairsToScan.map(symbol => 
+                        analyzePair(symbol, interval, checkedIndicators, 'coingecko')
+                    );
+                    
+                    const [binanceResults, coingeckoResults] = await Promise.all([
+                        Promise.all(binancePromises),
+                        Promise.all(coingeckoPromises)
+                    ]);
+                    
+                    // Combine results from both sources
+                    allResults = [...binanceResults, ...coingeckoResults];
+                    
+                } else {
+                    // Scan single API
+                    const analysisPromises = pairsToScan.map(symbol => 
+                        analyzePair(symbol, interval, checkedIndicators, selectedDataSource)
+                    );
+                    
+                    allResults = await Promise.all(analysisPromises);
+                }
+                
+                // Filter out null results (no signals)
+                const filteredResults = allResults.filter(result => result !== null);
+                
+                statusText.classList.remove('scanning');
+                
+                if (filteredResults.length === 0) {
+                    statusText.textContent = 'No signals found';
+                    resultsGrid.innerHTML = `
+                        <div class="no-results">
+                            <div class="no-results-icon">📊</div>
+                            <h3>No signals detected</h3>
+                            <p>Scanned ${pairsToScan.length} pairs - no matches found</p>
+                            <p style="margin-top: 10px;">Try adjusting your indicator selection or timeframe</p>
+                        </div>
+                    `;
+                } else {
+                    statusText.textContent = `Scan complete • ${selectedTimeframe} timeframe • ${pairsToScan.length} pairs scanned`;
+                    resultCount.textContent = `${filteredResults.length} signal${filteredResults.length !== 1 ? 's' : ''} found`;
+                    
+                    resultsGrid.innerHTML = filteredResults.map((result, index) => `
+                        <div class="result-card" style="animation-delay: ${Math.min(index * 0.05, 2)}s">
+                            <div class="card-header">
+                                <div class="coin-name">${result.coin} ${result.source}</div>
+                                <div class="coin-price">$${result.price}</div>
+                            </div>
+                            <div class="signals-list">
+                                ${result.signals.map(signal => `
+                                    <span class="signal-badge ${signal.type}">${signal.name}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                statusText.classList.remove('scanning');
+                statusText.textContent = 'Error scanning market';
+                console.error('Scan error:', error);
+                
+                resultsGrid.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">⚠️</div>
+                        <h3>Error occurred</h3>
+                        <p>${error.message}</p>
+                        <p style="margin-top: 10px; font-size: 0.85em;">Check console for details</p>
+                        <p style="margin-top: 10px; font-size: 0.85em;">If using CoinGecko, you may have hit rate limits. Try Binance only or use a filter.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Initial scan on page load
+        window.addEventListener('load', () => {
+            setTimeout(() => scanMarket(), 500);
+        });
+    </script>
+</body>
+</html>
